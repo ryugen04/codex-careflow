@@ -1,0 +1,4 @@
+{
+  "argv": ["touch", "src/file.py"],
+  "cwd": "__WORKTREE__"
+}

@@ -1,0 +1,10 @@
+schema_version: 1
+severities:
+  near_miss:
+    blocks_stop: false
+  no_harm_event:
+    blocks_stop: false
+  adverse_event:
+    blocks_stop: true
+  sentinel_event:
+    blocks_stop: true

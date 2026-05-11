@@ -1,0 +1,12 @@
+schema_version: 1
+path_rules:
+  default_mutation: require_active_assignment
+  polyrepo_parent_mutation: deny
+  immutable_globs:
+    - ".aidlc/workspace.yaml"
+    - "aidlc.workspace.yaml"
+    - ".git/**"
+    - ".codex/rules/**"
+    - ".codex/hooks.json"
+  writable_source: assignment.scope.writable
+  forbidden_source: assignment.scope.forbidden

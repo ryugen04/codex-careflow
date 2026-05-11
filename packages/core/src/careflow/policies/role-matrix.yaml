@@ -1,0 +1,14 @@
+schema_version: 1
+roles:
+  dlc_controller:
+    can_issue_lease: true
+    can_approve_plan: false
+  dlc_repo_worker:
+    can_mutate_scope: true
+    can_issue_lease: false
+  dlc_verifier:
+    can_report_verification: true
+    can_mutate_scope: false
+  dlc_reviewer:
+    can_approve_plan: true
+    can_mutate_scope: false

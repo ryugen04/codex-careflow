@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.codex-careflow/schemas/workspace.schema.json",
+  "title": "Careflow Workspace",
+  "type": "object",
+  "required": ["version", "kind", "workspace_key", "repos"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "enum": ["monorepo", "polyrepo"] },
+    "workspace_key": { "type": "string", "minLength": 1 },
+    "repos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "path"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "default_base": { "type": "string" }
+        }
+      }
+    }
+  }
+}

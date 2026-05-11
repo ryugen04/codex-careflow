@@ -1,0 +1,12 @@
+schema_version: 1
+phases:
+  admitted:
+    mutation: deny_without_plan
+  planned:
+    mutation: require_approved_plan
+  executing:
+    mutation: require_assignment_lease_worktree
+  verifying:
+    mutation: require_verifier_or_assignment
+  discharged:
+    mutation: deny

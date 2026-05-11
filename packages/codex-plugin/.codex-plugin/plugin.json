@@ -1,0 +1,13 @@
+{
+  "name": "codex-careflow",
+  "version": "0.1.0",
+  "description": "Codex plugin for the AI-DLC Clinical OS careflow workflow.",
+  "author": "local",
+  "license": "MIT",
+  "interface": {
+    "displayName": "Codex Careflow",
+    "description": "Plan, assign, verify, and discharge Codex work using AI-DLC clinical workflow gates."
+  },
+  "hooks": "./hooks/hooks.json",
+  "skills": "./skills"
+}
