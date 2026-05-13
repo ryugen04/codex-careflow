@@ -145,6 +145,13 @@ def resolve_workspace(cwd: Path, env: Mapping[str, str]) -> ResolvedWorkspace:
     elif workspace_root is None:
         explain.append("no git root found")
 
+    if workspace_root and git_root and ".worktrees" in git_root.parts:
+        worktrees_root = workspace_root / ".worktrees"
+        if git_root == worktrees_root or worktrees_root in git_root.parents:
+            manifest_repo_root = git_root
+            repo_key = git_root.name
+            explain.append(f"sango_worktree_repo={repo_key}:{manifest_repo_root}")
+
     branch = _run_git(cwd, "branch", "--show-current")
     head_sha = _run_git(cwd, "rev-parse", "HEAD")
 

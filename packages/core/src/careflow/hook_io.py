@@ -29,6 +29,15 @@ class HookInput:
                 return shlex.split(command)
             except ValueError:
                 return None
+        tool_input = self.payload.get("tool_input") or self.payload.get("toolInput")
+        if isinstance(tool_input, dict):
+            for key in ("cmd", "command", "shell_command"):
+                command = tool_input.get(key)
+                if isinstance(command, str):
+                    try:
+                        return shlex.split(command)
+                    except ValueError:
+                        return None
         return None
 
 
@@ -54,16 +63,76 @@ def hook_response(
     context: dict[str, Any] | None = None,
     malformed: bool = False,
 ) -> dict[str, Any]:
-    response: dict[str, Any] = {
-        "decision": decision,
-        "event": event,
-        "message": message,
-        "payload_seen": payload_seen,
-    }
-    if recovery is not None:
-        response["recovery"] = recovery
-    if context is not None:
-        response["context"] = context
-    if malformed:
-        response["malformed"] = True
-    return response
+    details = message if recovery is None else f"{message}. {recovery}"
+
+    if event == "PreToolUse":
+        if decision == "deny":
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": event,
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": details,
+                }
+            }
+        return {}
+
+    if event == "PermissionRequest":
+        behavior = "deny" if decision == "deny" else "allow"
+        output: dict[str, Any] = {
+            "hookSpecificOutput": {
+                "hookEventName": event,
+                "decision": {"behavior": behavior},
+            }
+        }
+        if behavior == "deny":
+            output["hookSpecificOutput"]["decision"]["message"] = details
+        return output
+
+    if event == "UserPromptSubmit":
+        if decision == "deny":
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": event,
+                    "decision": "block",
+                    "reason": details,
+                }
+            }
+        if context is not None:
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": event,
+                    "additionalContext": json.dumps(context, sort_keys=True),
+                }
+            }
+        return {}
+
+    if event == "SessionStart":
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": event,
+                "additionalContext": json.dumps(context or {"message": message}, sort_keys=True),
+            }
+        }
+
+    if event == "PostToolUse":
+        if context is not None:
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": event,
+                    "additionalContext": json.dumps(context, sort_keys=True),
+                }
+            }
+        return {}
+
+    if event == "Stop":
+        if decision == "continue":
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": event,
+                    "decision": "block",
+                    "reason": details,
+                }
+            }
+        return {}
+
+    return {}
